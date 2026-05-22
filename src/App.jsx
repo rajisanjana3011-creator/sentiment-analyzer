@@ -21,9 +21,9 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />}/>
         <Route path="/dashboard" element={
-        <ProtectedRoute>
-         <Dashboard />
-        </ProtectedRoute> } />
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>} />
         <Route path="/analyzer" element={
         <ProtectedRoute>
          <Analyzer />

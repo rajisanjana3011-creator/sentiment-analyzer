@@ -1,127 +1,74 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { FaBrain } from "react-icons/fa";
+import { HiMenu, HiX } from "react-icons/hi";
 import { useState } from "react";
-import {
-  FaBrain,
-  FaHome,
-  FaChartBar,
-  FaHistory,
-  FaSignOutAlt,
-  FaUserPlus,
-  FaSignInAlt,
-} from "react-icons/fa";
-import { HiMenuAlt3, HiX } from "react-icons/hi";
-import toast from "react-hot-toast";
 
 const Navbar = () => {
-  const navigate = useNavigate();
-
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const loggedUser = JSON.parse(
-    localStorage.getItem("loggedUser")
-  );
+  const navigate = useNavigate();
 
-  // Logout
+  const loggedUser = JSON.parse(localStorage.getItem("loggedUser"));
+
   const handleLogout = () => {
     localStorage.removeItem("loggedUser");
-
-    toast.success("Logged Out Successfully");
-
     navigate("/login");
   };
 
-  // Active Link Style
-  const navStyle = ({ isActive }) =>
+  const navLinkStyle = ({ isActive }) =>
     isActive
       ? "text-indigo-400 font-semibold"
-      : "text-slate-300 hover:text-indigo-300 transition duration-300";
+      : "text-white hover:text-indigo-300 transition duration-300";
 
   return (
-    <nav className="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-lg">
-      
+    <nav className="bg-slate-900 shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
         
         {/* Logo */}
         <Link
           to="/"
-          className="flex items-center gap-3"
+          className="flex items-center gap-2 text-2xl font-bold text-white"
         >
-          <div className="bg-indigo-500 p-3 rounded-2xl">
-            <FaBrain className="text-white text-2xl" />
-          </div>
-
-          <div>
-            <h1 className="text-white text-2xl font-bold">
-              SentimentAI
-            </h1>
-
-            <p className="text-slate-400 text-xs">
-              Emotion Analysis Tool
-            </p>
-          </div>
+          <FaBrain className="text-indigo-400" />
+          <span>SentimentAI</span>
         </Link>
 
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-8">
-          
-          <NavLink
-            to="/"
-            className={navStyle}
-          >
-            <div className="flex items-center gap-2">
-              <FaHome />
-              Home
-            </div>
+          <NavLink to="/" className={navLinkStyle}>
+            Home
           </NavLink>
 
-          
-
-          <NavLink
-            to="/batch-analyzer"
-            className={navStyle}
-          >
-            <div className="flex items-center gap-2">
-              <FaChartBar />
-              Batch Analyzer
-            </div>
+          <NavLink to="/dashboard" className={navLinkStyle}>
+            Dashboard
           </NavLink>
 
-          <NavLink
-            to="/history"
-            className={navStyle}
-          >
-            <div className="flex items-center gap-2">
-              <FaHistory />
-              History
-            </div>
+          <NavLink to="/batch-analysis" className={navLinkStyle}>
+            Batch Analysis
+          </NavLink>
+
+          <NavLink to="/history" className={navLinkStyle}>
+            History
           </NavLink>
 
           {!loggedUser ? (
             <>
-              <NavLink
-                to="/login"
-                className={navStyle}
-              >
-                <div className="flex items-center gap-2">
-                  <FaSignInAlt />
-                  Login
-                </div>
+              <NavLink to="/login" className={navLinkStyle}>
+                Login
               </NavLink>
 
-              <Link
+              <NavLink
                 to="/signup"
-                className="bg-indigo-500 hover:bg-indigo-600 px-5 py-3 rounded-xl text-white font-semibold transition duration-300 flex items-center gap-2"
+                className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition duration-300"
               >
-                <FaUserPlus />
                 Signup
-              </Link>
+              </NavLink>
             </>
           ) : (
             <button
               onClick={handleLogout}
-              className="bg-red-500 hover:bg-red-600 px-5 py-3 rounded-xl text-white font-semibold transition duration-300 flex items-center gap-2"
+              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-300"
             >
-              <FaSignOutAlt />
               Logout
             </button>
           )}
@@ -132,76 +79,47 @@ const Navbar = () => {
           className="md:hidden text-white text-3xl"
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {menuOpen ? <HiX /> : <HiMenuAlt3 />}
+          {menuOpen ? <HiX /> : <HiMenu />}
         </button>
       </div>
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-slate-900 border-t border-slate-800 px-5 py-5 space-y-5">
-          
-          <NavLink
-            to="/"
-            className={navStyle}
-            onClick={() => setMenuOpen(false)}
-          >
-            <div className="flex items-center gap-3">
-              <FaHome />
-              Home
-            </div>
+        <div className="md:hidden bg-slate-800 px-5 py-4 flex flex-col gap-5">
+          <NavLink to="/" className={navLinkStyle}>
+            Home
           </NavLink>
 
-         
-          <NavLink
-            to="/batch-analyzer"
-            className={navStyle}
-            onClick={() => setMenuOpen(false)}
-          >
-            <div className="flex items-center gap-3">
-              <FaChartBar />
-              Batch Analyzer
-            </div>
+          <NavLink to="/dashboard" className={navLinkStyle}>
+            Dashboard
           </NavLink>
 
-          <NavLink
-            to="/history"
-            className={navStyle}
-            onClick={() => setMenuOpen(false)}
-          >
-            <div className="flex items-center gap-3">
-              <FaHistory />
-              History
-            </div>
+          <NavLink to="/batch-analysis" className={navLinkStyle}>
+            Batch Analysis
+          </NavLink>
+
+          <NavLink to="/history" className={navLinkStyle}>
+            History
           </NavLink>
 
           {!loggedUser ? (
             <>
-              <NavLink
-                to="/login"
-                className={navStyle}
-                onClick={() => setMenuOpen(false)}
-              >
-                <div className="flex items-center gap-3">
-                  <FaSignInAlt />
-                  Login
-                </div>
+              <NavLink to="/login" className={navLinkStyle}>
+                Login
               </NavLink>
 
-              <Link
+              <NavLink
                 to="/signup"
-                onClick={() => setMenuOpen(false)}
-                className="bg-indigo-500 hover:bg-indigo-600 px-5 py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 transition duration-300"
+                className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-center"
               >
-                <FaUserPlus />
                 Signup
-              </Link>
+              </NavLink>
             </>
           ) : (
             <button
               onClick={handleLogout}
-              className="w-full bg-red-500 hover:bg-red-600 px-5 py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 transition duration-300"
+              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"
             >
-              <FaSignOutAlt />
               Logout
             </button>
           )}
