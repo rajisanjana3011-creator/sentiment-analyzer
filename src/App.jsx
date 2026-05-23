@@ -1,53 +1,82 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
+import React from "react";
+import {BrowserRouter,Routes,Route,Navigate,} from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-import Analyzer from "./pages/Analyzer";
-import BatchAnalyzer from "./pages/BatchAnalyzer";
-import AnalysisHistory from "./pages/AnalysisHistory";
-import ProtectedRoute from "./routes/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
+import Analyzer from "./pages/Analyzer";
+import History from "./pages/History";
 
-const App = () => {
+
+function ProtectedRoute({ children }) {
+  const user = localStorage.getItem("user");
+
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+export default function App() {
   return (
-    <>
-      <Toaster position="top-right" reverseOrder={false} />
-
-      <Navbar />
+    <BrowserRouter>
+       <Navbar />  
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />}/>
-        <Route path="/dashboard" element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>} />
-        <Route path="/analyzer" element={
-        <ProtectedRoute>
-         <Analyzer />
-        </ProtectedRoute> } />
-        
-        <Route path="/batch-analyzer" element={<BatchAnalyzer />} />
-        <Route path="/history" element={<AnalysisHistory />} />
-        <Route path="*" element={
-            <div className="min-h-screen bg-[#020617] flex items-center justify-center">
-              <div className="text-center">
-                <h1 className="text-7xl font-bold text-indigo-400">
-                  404
-                </h1>
+         
+        {/* Home */}
+        <Route
+          path="/"
+          element={<Home />}
+        />
 
-                <p className="text-white text-2xl mt-4">
-                  Page Not Found
-                </p>
-              </div>
-            </div>
+        {/* Login */}
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        {/* Signup */}
+        <Route
+          path="/signup"
+          element={<Signup />}
+        />
+
+        
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
           }
         />
-      </Routes>
-  </>
-  );
-};
 
-export default App;
+        {/* Analyzer */}
+        <Route
+          path="/analyzer"
+          element={
+            <ProtectedRoute>
+              <Analyzer />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* History */}
+        <Route
+          path="/history"
+          element={
+            <ProtectedRoute>
+              <History />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Invalid Route Redirect */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
+      </Routes>
+
+    </BrowserRouter>
+  );
+}

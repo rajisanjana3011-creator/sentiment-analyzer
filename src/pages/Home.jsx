@@ -1,176 +1,157 @@
-import { Link } from "react-router-dom";
-import {FaBrain,FaChartPie,FaSmile,FaHistory} from "react-icons/fa";
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { Sparkles, BrainCircuit, BarChart3 } from "lucide-react";
 
-const Home = () => {
+export default function Home() {
+  const navigate = useNavigate();
+
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white overflow-hidden">
       
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
+      {/* Background Blur */}
+      <div className="absolute top-0 left-0 w-72 h-72 bg-indigo-500/30 blur-3xl rounded-full"></div>
+      <div className="absolute bottom-0 right-0 w-72 h-72 bg-pink-500/20 blur-3xl rounded-full"></div>
+
+      <div className="relative z-10 px-6 py-10">
+        
+      
+        {/* Hero Section */}
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 items-center min-h-[85vh]">
           
-          {/* Left Content */}
+          {/* Left */}
           <div>
-            <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-              AI Powered
-              <span className="text-indigo-400"> Sentiment </span>
-              Analyzer
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 backdrop-blur-md text-sm text-indigo-200 mb-6">
+              <Sparkles className="w-4 h-4" />
+              Gemini AI Powered Analytics
+            </div>
+
+            <h1 className="text-5xl md:text-7xl font-black leading-tight tracking-tight">
+              Understand
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-pink-400">
+                {" "}Human Emotion
+              </span>
             </h1>
 
-            <p className="mt-6 text-slate-300 text-lg leading-relaxed">
-              Analyse emotions, detect sentiment, and understand
-              user opinions instantly using AI. Paste reviews,
-              feedback, tweets, or any text to discover emotional
-              insights with beautiful visual analytics.
+            <p className="mt-6 text-lg text-slate-300 leading-relaxed max-w-xl">
+              Analyze sentiment, emotional tone, confidence score,
+              and AI-driven insights from customer feedback,
+              reviews, and social media conversations.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                to="/analyzer"
-                className="bg-indigo-500 hover:bg-indigo-600 px-6 py-3 rounded-xl font-semibold transition duration-300"
+            <div className="mt-10 flex flex-wrap gap-4">
+              <button
+                onClick={() => navigate("/signup")}
+                className="px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 transition text-lg font-semibold shadow-2xl shadow-indigo-500/40"
               >
-                Start Analysing
-              </Link>
+                Start Analyzing
+              </button>
 
-              <Link
-                to="/signup"
-                className="border border-indigo-400 hover:bg-indigo-500 px-6 py-3 rounded-xl font-semibold transition duration-300"
+              <button
+                onClick={() => navigate("/signup")}
+                className="px-7 py-4 rounded-2xl border border-white/20 hover:bg-white/10 transition text-lg font-semibold"
               >
-                Create Account
-              </Link>
+              Create Account
+              </button>
             </div>
           </div>
 
-          {/* Right Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl">
-            <div className="flex items-center gap-3 mb-6">
-              <FaBrain className="text-indigo-400 text-4xl" />
-              <h2 className="text-2xl font-bold">
-                Live Sentiment Preview
-              </h2>
-            </div>
+          {/* Right UI Card */}
+          <div className="relative">
+            <div className="bg-white/10 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl">
+              
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <p className="text-slate-300 text-sm">
+                    AI Sentiment Score
+                  </p>
 
-            <div className="bg-slate-800 rounded-2xl p-5 space-y-5">
-              <div>
-                <p className="text-slate-400 text-sm">
-                  Input Text
-                </p>
+                  <h2 className="text-4xl font-black mt-1">
+                    Positive
+                  </h2>
+                </div>
 
-                <p className="mt-2 text-slate-200">
-                  “This product is absolutely amazing and
-                  exceeded my expectations.”
-                </p>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <span className="text-green-400 font-semibold">
-                  Positive
-                </span>
-
-                <span className="text-indigo-300">
-                  96% Confidence
-                </span>
-              </div>
-
-              <div>
-                <p className="text-slate-400 text-sm mb-2">
-                  Detected Emotions
-                </p>
-
-                <div className="flex flex-wrap gap-3">
-                  <span className="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm">
-                    Joy
-                  </span>
-
-                  <span className="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-sm">
-                    Surprise
-                  </span>
+                <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 flex items-center justify-center">
+                  <BrainCircuit className="w-8 h-8 text-emerald-400" />
                 </div>
               </div>
+
+              {/* Progress */}
+              <div className="space-y-5">
+
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span>Joy</span>
+                    <span>92%</span>
+                  </div>
+
+                  <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-3 bg-emerald-400 w-[92%] rounded-full"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span>Confidence</span>
+                    <span>88%</span>
+                  </div>
+
+                  <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-3 bg-indigo-400 w-[88%] rounded-full"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span>Anger</span>
+                    <span>12%</span>
+                  </div>
+
+                  <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-3 bg-rose-400 w-[12%] rounded-full"></div>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Stats */}
+              <div className="grid grid-cols-3 gap-4 mt-10">
+                
+                <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
+                  <BarChart3 className="w-5 h-5 text-indigo-400 mb-3" />
+
+                  <h3 className="text-2xl font-black">95%</h3>
+
+                  <p className="text-xs text-slate-400 mt-1">
+                    Accuracy
+                  </p>
+                </div>
+
+                <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
+                  <Sparkles className="w-5 h-5 text-pink-400 mb-3" />
+
+                  <h3 className="text-2xl font-black">AI</h3>
+
+                  <p className="text-xs text-slate-400 mt-1">
+                    Powered
+                  </p>
+                </div>
+
+                <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
+                  <BrainCircuit className="w-5 h-5 text-emerald-400 mb-3" />
+
+                  <h3 className="text-2xl font-black">24/7</h3>
+
+                  <p className="text-xs text-slate-400 mt-1">
+                    Analysis
+                  </p>
+                </div>
+
+              </div>
             </div>
           </div>
+
         </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="bg-slate-900 py-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold">
-              Powerful Features
-            </h2>
-
-            <p className="text-slate-400 mt-4 text-lg">
-              Everything you need for AI sentiment analysis
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            
-            {/* Card 1 */}
-            <div className="bg-slate-800 rounded-3xl p-8 hover:scale-105 transition duration-300 shadow-lg">
-              <FaSmile className="text-yellow-400 text-5xl mb-5" />
-
-              <h3 className="text-2xl font-semibold mb-4">
-                Emotion Detection
-              </h3>
-
-              <p className="text-slate-400 leading-relaxed">
-                Detect emotions like joy, sadness, anger,
-                fear, and surprise with AI-generated insights.
-              </p>
-            </div>
-
-            {/* Card 2 */}
-            <div className="bg-slate-800 rounded-3xl p-8 hover:scale-105 transition duration-300 shadow-lg">
-              <FaChartPie className="text-indigo-400 text-5xl mb-5" />
-
-              <h3 className="text-2xl font-semibold mb-4">
-                Visual Analytics
-              </h3>
-
-              <p className="text-slate-400 leading-relaxed">
-                View sentiment breakdowns and emotion
-                distributions using interactive charts.
-              </p>
-            </div>
-
-            {/* Card 3 */}
-            <div className="bg-slate-800 rounded-3xl p-8 hover:scale-105 transition duration-300 shadow-lg">
-              <FaHistory className="text-pink-400 text-5xl mb-5" />
-
-              <h3 className="text-2xl font-semibold mb-4">
-                Analysis History
-              </h3>
-
-              <p className="text-slate-400 leading-relaxed">
-                Save previous analyses and revisit sentiment
-                trends anytime using local storage.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 px-6">
-        <div className="max-w-4xl mx-auto text-center bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-12 shadow-2xl">
-          
-          <h2 className="text-4xl font-bold">
-            Ready to Explore AI Sentiment?
-          </h2>
-
-          <p className="mt-5 text-lg text-slate-200">
-            Start analysing customer feedback, social posts,
-            reviews, and conversations instantly.
-          </p>
-
-         
-        </div>
-      </section>
+      </div>
     </div>
   );
-};
-
-export default Home;
+}

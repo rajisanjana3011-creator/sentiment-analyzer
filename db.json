@@ -23,6 +23,108 @@
       "email": "raji@mail.com",
       "password": "raji",
       "id": "KL6LZyTr7w0"
+    },
+    {
+      "name": "priya",
+      "email": "priya@mail.com",
+      "password": "priya11",
+      "id": "GAXSQCeKEgU"
+    },
+    {
+      "name": "yash",
+      "email": "yash10@mail.com",
+      "password": "yash10",
+      "id": "8Cr_nowweqI"
+    },
+    {
+      "name": "jaya",
+      "email": "jaya@gmail.com",
+      "password": "jaya11",
+      "id": "2VSJd_1m_tw"
+    },
+    {
+      "name": "yashwanth",
+      "email": "yashwanth@mail.com",
+      "password": "yashwanth10",
+      "id": "PpqNAP7KhSk"
+    },
+    {
+      "name": "prabhu",
+      "email": "prabhu@gmail.com",
+      "password": "prabhu15",
+      "id": "W6g-i2TKlF4"
+    }
+  ],
+  "history": [
+    {
+      "text": "this project is very simple and easy to use",
+      "sentiment": "Neutral",
+      "confidence": 0.5,
+      "emotions": {
+        "joy": 20,
+        "anger": 20,
+        "fear": 20,
+        "sadness": 20,
+        "surprise": 20
+      },
+      "createdAt": "23/5/2026, 1:08:42 pm",
+      "id": "oXKKiTm6mro"
+    },
+    {
+      "text": "iam very happy",
+      "sentiment": "Neutral",
+      "confidence": 0.5,
+      "emotions": {
+        "joy": 20,
+        "anger": 20,
+        "fear": 20,
+        "sadness": 20,
+        "surprise": 20
+      },
+      "createdAt": "23/5/2026, 1:09:11 pm",
+      "id": "dbiWMdzMwDk"
+    },
+    {
+      "text": "this product is good",
+      "sentiment": "Neutral",
+      "confidence": 0.5,
+      "emotions": {
+        "joy": 20,
+        "anger": 20,
+        "fear": 20,
+        "sadness": 20,
+        "surprise": 20
+      },
+      "createdAt": "23/5/2026, 1:11:44 pm",
+      "id": "mQYIKBY_tNE"
+    },
+    {
+      "text": "Today was a wonderful day",
+      "sentiment": "Neutral",
+      "confidence": 0.5,
+      "emotions": {
+        "joy": 20,
+        "anger": 20,
+        "fear": 20,
+        "sadness": 20,
+        "surprise": 20
+      },
+      "createdAt": "23/5/2026, 2:55:27 pm",
+      "id": "bx-CIFidxy0"
+    },
+    {
+      "text": "I feel very sad and stressed today",
+      "sentiment": "Neutral",
+      "confidence": 0.5,
+      "emotions": {
+        "joy": 20,
+        "anger": 20,
+        "fear": 20,
+        "sadness": 20,
+        "surprise": 20
+      },
+      "createdAt": "23/5/2026, 2:56:31 pm",
+      "id": "hpuDl3AlLec"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
