@@ -1,10 +1,8 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { Mail,Lock,LogIn,BrainCircuit, } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../services/authService";
 
-import api from "../services/api";
-
-export default function Login() {
+const Login = () => {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -13,8 +11,10 @@ export default function Login() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  // Handle Input Change
+  const { email, password } = formData;
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -22,153 +22,109 @@ export default function Login() {
     });
   };
 
-  // Handle Login
-  const handleLogin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.email || !formData.password) {
-      alert("Please fill all fields");
-      return;
-    }
-
     setLoading(true);
+    setError("");
 
     try {
-      const response = await api.get(
-        `/users?email=${formData.email}&password=${formData.password}`
-      );
+      const res = await loginUser(formData);
 
-      if (response.data.length > 0) {
-        // Save logged in user
-        localStorage.setItem(
-          "user",
-          JSON.stringify(response.data[0])
-        );
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
 
-        navigate("/dashboard");
-
-      } else {
-        alert("Invalid email or password");
-      }
-
-    } catch (error) {
-      console.error(error);
-
-      alert("Something went wrong");
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.response?.data?.message || "Login Failed");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#0f172a] flex items-center justify-center px-6">
 
-      {/* Background Glow */}
-      <div className="absolute top-0 left-0 w-72 h-72 bg-indigo-500/20 blur-3xl rounded-full"></div>
-      <div className="absolute bottom-0 right-0 w-72 h-72 bg-pink-500/20 blur-3xl rounded-full"></div>
+      <div className="w-full max-w-md bg-[#1e293b]/90 backdrop-blur-lg rounded-3xl shadow-2xl border border-slate-700 p-8">
 
-      {/* Login Card */}
-      <div className="relative z-10 w-full max-w-md bg-white/10 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-8">
-
-        {/* Logo */}
-        <div className="flex flex-col items-center mb-8">
-
-          <div className="w-16 h-16 rounded-3xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-            <BrainCircuit className="w-9 h-9 text-white" />
+        <div className="text-center mb-8">
+          <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center text-4xl mb-4">
+            🔐
           </div>
 
-          <h1 className="mt-5 text-4xl font-black text-white">
+          <h1 className="text-3xl font-bold text-white">
             Welcome Back
           </h1>
 
-          <p className="text-slate-400 mt-2 text-sm">
-            Login to continue your AI sentiment analysis
+          <p className="text-slate-400 mt-2">
+            Login to AI Sentiment Analyzer
           </p>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleLogin} className="space-y-5">
+        {error && (
+          <div className="bg-red-500/20 border border-red-500 rounded-lg p-3 mb-5">
+            <p className="text-red-300 text-center">{error}</p>
+          </div>
+        )}
 
-          {/* Email */}
+        <form onSubmit={handleSubmit} className="space-y-5">
+
           <div>
-            <label className="text-sm text-slate-300 mb-2 block">
-              Email Address
+            <label className="text-slate-300 mb-2 block">
+              Email
             </label>
 
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-indigo-500 transition">
-
-              <Mail className="w-5 h-5 text-slate-400" />
-
-              <input
-                type="email"
-                name="email"
-                placeholder="Enter your email"
-                value={formData.email}
-                onChange={handleChange}
-                className="bg-transparent outline-none text-white w-full placeholder:text-slate-500"
-              />
-            </div>
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={handleChange}
+              required
+              className="w-full p-4 rounded-xl bg-slate-800 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
           </div>
 
-          {/* Password */}
           <div>
-            <label className="text-sm text-slate-300 mb-2 block">
+            <label className="text-slate-300 mb-2 block">
               Password
             </label>
 
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-indigo-500 transition">
-
-              <Lock className="w-5 h-5 text-slate-400" />
-
-              <input
-                type="password"
-                name="password"
-                placeholder="Enter your password"
-                value={formData.password}
-                onChange={handleChange}
-                className="bg-transparent outline-none text-white w-full placeholder:text-slate-500"
-              />
-            </div>
+            <input
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={handleChange}
+              required
+              className="w-full p-4 rounded-xl bg-slate-800 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
           </div>
 
-          {/* Login Button */}
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-4 rounded-2xl font-semibold text-white transition-all duration-300 flex items-center justify-center gap-2 shadow-lg
-              
-              ${
-                loading
-                  ? "bg-slate-600 cursor-not-allowed"
-                  : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30"
-              }
-            `}
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold py-4 rounded-xl transition duration-300"
           >
-            {loading ? (
-              "Logging in..."
-            ) : (
-              <>
-                <LogIn className="w-5 h-5" />
-                Login
-              </>
-            )}
+            {loading ? "Signing In..." : "Sign In"}
           </button>
 
         </form>
 
-        {/* Footer */}
-        <p className="text-center text-slate-400 text-sm mt-8">
-          Don’t have an account?{" "}
-
+        <div className="text-center mt-6 text-slate-400">
+          Don't have an account?
           <Link
             to="/signup"
-            className="text-indigo-400 hover:text-indigo-300 font-medium"
+            className="text-cyan-400 font-semibold ml-2 hover:text-cyan-300"
           >
             Create Account
           </Link>
-        </p>
+        </div>
 
       </div>
+
     </div>
   );
-}
+};
+
+export default Login;

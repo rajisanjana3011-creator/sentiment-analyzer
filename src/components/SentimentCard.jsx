@@ -127,12 +127,7 @@ export default function SentimentCard({ result }) {
           </div>
 
           <span className="text-lg font-black text-white">
-
-            {(
-              result.confidence * 100
-            ).toFixed(0)}
-            %
-
+            {(result.confidence * 100).toFixed(0)}%
           </span>
 
         </div>
@@ -143,9 +138,7 @@ export default function SentimentCard({ result }) {
           <div
             className="h-4 bg-indigo-500 rounded-full transition-all duration-700"
             style={{
-              width: `${
-                result.confidence * 100
-              }%`,
+              width: `${result.confidence}%`,
             }}
           ></div>
 

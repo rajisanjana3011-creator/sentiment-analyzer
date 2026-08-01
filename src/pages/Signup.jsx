@@ -1,18 +1,8 @@
-// src/pages/Signup.jsx
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../services/authService";
 
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import {
-  User,
-  Mail,
-  Lock,
-  UserPlus,
-  BrainCircuit,
-} from "lucide-react";
-
-import api from "../services/api";
-
-export default function Signup() {
+const Signup = () => {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -23,8 +13,10 @@ export default function Signup() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  // Handle Input Change
+  const { name, email, password, confirmPassword } = formData;
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -32,212 +24,140 @@ export default function Signup() {
     });
   };
 
-  // Handle Signup
-  const handleSignup = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !formData.name ||
-      !formData.email ||
-      !formData.password ||
-      !formData.confirmPassword
-    ) {
-      alert("Please fill all fields");
-      return;
-    }
+    setError("");
 
-    if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match");
-      return;
+    if (password !== confirmPassword) {
+      return setError("Passwords do not match");
     }
-
-    setLoading(true);
 
     try {
-      // Check Existing User
-      const existingUser = await api.get(
-        `/users?email=${formData.email}`
-      );
+      setLoading(true);
 
-      if (existingUser.data.length > 0) {
-        alert("Email already exists");
-        setLoading(false);
-        return;
-      }
-
-      // Save User
-      await api.post("/users", {
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
+      const res = await registerUser({
+        name,
+        email,
+        password,
       });
 
-      alert("Account created successfully");
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
+      alert("Account Created Successfully!");
 
       navigate("/login");
-
-    } catch (error) {
-      console.error(error);
-
-      alert("Something went wrong");
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Registration Failed"
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
 
-      {/* Background Glow */}
-      <div className="absolute top-0 left-0 w-72 h-72 bg-indigo-500/20 blur-3xl rounded-full"></div>
+      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl p-8">
 
-      <div className="absolute bottom-0 right-0 w-72 h-72 bg-pink-500/20 blur-3xl rounded-full"></div>
+        <div className="text-center mb-8">
 
-      {/* Signup Card */}
-      <div className="relative z-10 w-full max-w-md bg-white/10 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-8">
-
-        {/* Logo */}
-        <div className="flex flex-col items-center mb-8">
-
-          <div className="w-16 h-16 rounded-3xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-            <BrainCircuit className="w-9 h-9 text-white" />
+          <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center text-4xl">
+            🤖
           </div>
 
-          <h1 className="mt-5 text-4xl font-black text-white">
+          <h1 className="text-3xl font-bold text-white mt-5">
             Create Account
           </h1>
 
-          <p className="text-slate-400 mt-2 text-sm text-center">
-            Join the AI sentiment analysis platform
+          <p className="text-slate-400 mt-2">
+            Join AI Sentiment Analyzer
           </p>
 
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSignup} className="space-y-5">
-
-          {/* Name */}
-          <div>
-            <label className="text-sm text-slate-300 mb-2 block">
-              Full Name
-            </label>
-
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-indigo-500 transition">
-
-              <User className="w-5 h-5 text-slate-400" />
-
-              <input
-                type="text"
-                name="name"
-                placeholder="Enter your name"
-                value={formData.name}
-                onChange={handleChange}
-                className="bg-transparent outline-none text-white w-full placeholder:text-slate-500"
-              />
-            </div>
+        {error && (
+          <div className="mb-5 bg-red-500/20 border border-red-500 rounded-lg p-3">
+            <p className="text-red-300 text-center">
+              {error}
+            </p>
           </div>
+        )}
 
-          {/* Email */}
-          <div>
-            <label className="text-sm text-slate-300 mb-2 block">
-              Email Address
-            </label>
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5"
+        >
 
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-indigo-500 transition">
+          <input
+            type="text"
+            name="name"
+            placeholder="Full Name"
+            value={name}
+            onChange={handleChange}
+            required
+            className="w-full bg-slate-800 border border-slate-700 rounded-xl p-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
 
-              <Mail className="w-5 h-5 text-slate-400" />
+          <input
+            type="email"
+            name="email"
+            placeholder="Email Address"
+            value={email}
+            onChange={handleChange}
+            required
+            className="w-full bg-slate-800 border border-slate-700 rounded-xl p-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
 
-              <input
-                type="email"
-                name="email"
-                placeholder="Enter your email"
-                value={formData.email}
-                onChange={handleChange}
-                className="bg-transparent outline-none text-white w-full placeholder:text-slate-500"
-              />
-            </div>
-          </div>
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={password}
+            onChange={handleChange}
+            required
+            className="w-full bg-slate-800 border border-slate-700 rounded-xl p-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
 
-          {/* Password */}
-          <div>
-            <label className="text-sm text-slate-300 mb-2 block">
-              Password
-            </label>
+          <input
+            type="password"
+            name="confirmPassword"
+            placeholder="Confirm Password"
+            value={confirmPassword}
+            onChange={handleChange}
+            required
+            className="w-full bg-slate-800 border border-slate-700 rounded-xl p-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
 
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-indigo-500 transition">
-
-              <Lock className="w-5 h-5 text-slate-400" />
-
-              <input
-                type="password"
-                name="password"
-                placeholder="Create password"
-                value={formData.password}
-                onChange={handleChange}
-                className="bg-transparent outline-none text-white w-full placeholder:text-slate-500"
-              />
-            </div>
-          </div>
-
-          {/* Confirm Password */}
-          <div>
-            <label className="text-sm text-slate-300 mb-2 block">
-              Confirm Password
-            </label>
-
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-indigo-500 transition">
-
-              <Lock className="w-5 h-5 text-slate-400" />
-
-              <input
-                type="password"
-                name="confirmPassword"
-                placeholder="Confirm password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                className="bg-transparent outline-none text-white w-full placeholder:text-slate-500"
-              />
-            </div>
-          </div>
-
-          {/* Signup Button */}
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-4 rounded-2xl font-semibold text-white transition-all duration-300 flex items-center justify-center gap-2 shadow-lg
-
-              ${
-                loading
-                  ? "bg-slate-600 cursor-not-allowed"
-                  : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30"
-              }
-            `}
+            className="w-full py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold hover:from-cyan-400 hover:to-blue-500 transition"
           >
-            {loading ? (
-              "Creating Account..."
-            ) : (
-              <>
-                <UserPlus className="w-5 h-5" />
-                Signup
-              </>
-            )}
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
 
         </form>
 
-        {/* Footer */}
-        <p className="text-center text-slate-400 text-sm mt-8">
-          Already have an account?{" "}
+        <div className="mt-6 text-center text-slate-400">
+
+          Already have an account?
 
           <Link
             to="/login"
-            className="text-indigo-400 hover:text-indigo-300 font-medium"
+            className="ml-2 text-cyan-400 hover:text-cyan-300 font-semibold"
           >
             Login
           </Link>
-        </p>
+
+        </div>
 
       </div>
+
     </div>
   );
-}
+};
+
+export default Signup;

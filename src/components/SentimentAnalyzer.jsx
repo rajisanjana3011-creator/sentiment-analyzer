@@ -1,53 +1,45 @@
 import React, { useState } from "react";
-import { Sparkles,Loader2 } from "lucide-react";
-import api from "../services/api";
-import { analyzeSentiment } from "../services/GeminiServices";
+import { Sparkles, Loader2 } from "lucide-react";
+import { analyzeText } from "../services/sentimentService";
 import SentimentCard from "./SentimentCard";
 import EmotionChart from "./EmotionChart";
 
 export default function SentimentAnalyzer() {
-
   const [text, setText] = useState("");
-
   const [loading, setLoading] = useState(false);
-
   const [result, setResult] = useState(null);
 
-  // Analyze Sentiment
   const handleAnalyze = async (e) => {
     e.preventDefault();
 
     if (!text.trim()) {
-      alert("Please enter text");
+      alert("Please enter some text.");
       return;
     }
 
     setLoading(true);
 
     try {
+      const response = await analyzeText(text);
 
-      // Gemini AI Result
-      const aiResult = await analyzeSentiment(text);
+      // Backend returns:
+      // {
+      //   success: true,
+      //   data: { sentiment, confidence, emotions, keywords }
+      // }
 
-      setResult(aiResult);
+      setResult(response.data.data);
 
-      // Save History
-      await api.post("/history", {
-        text,
-        sentiment: aiResult.sentiment,
-        confidence: aiResult.confidence,
-        emotions: aiResult.emotions,
-        createdAt: new Date().toLocaleString(),
-      });
+      alert("Analysis completed successfully.");
 
     } catch (error) {
-
       console.error(error);
 
-      alert("Sentiment analysis failed");
-
+      alert(
+        error.response?.data?.message ||
+          "Sentiment analysis failed."
+      );
     } finally {
-
       setLoading(false);
     }
   };
@@ -55,68 +47,49 @@ export default function SentimentAnalyzer() {
   return (
     <div className="grid lg:grid-cols-2 gap-8">
 
-      {/* Left Side */}
-      <div className="bg-white/10 border border-white/10 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl">
+      {/* Left */}
+      <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-3xl p-8">
 
-        {/* Header */}
         <div className="mb-6">
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm mb-4">
-
-            <Sparkles className="w-4 h-4" />
-
+          <div className="inline-flex items-center gap-2 bg-indigo-600/20 px-4 py-2 rounded-full text-indigo-300 mb-4">
+            <Sparkles size={18} />
             Gemini AI Analysis
           </div>
 
-          <h2 className="text-3xl font-black text-white">
+          <h2 className="text-3xl font-bold text-white">
             Sentiment Analyzer
           </h2>
 
-          <p className="text-slate-400 mt-2">
-            Analyze customer reviews, comments,
-            feedback, and emotional tone instantly.
+          <p className="text-gray-400 mt-2">
+            Enter any text to analyze its emotional sentiment.
           </p>
 
         </div>
 
-        {/* Form */}
-        <form
-          onSubmit={handleAnalyze}
-          className="space-y-6"
-        >
+        <form onSubmit={handleAnalyze}>
 
-          {/* Textarea */}
           <textarea
-            rows={10}
-            placeholder="Type your text here..."
+            rows="10"
             value={text}
-            onChange={(e) =>
-              setText(e.target.value)
-            }
-            className="w-full rounded-3xl bg-white/5 border border-white/10 p-5 text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 resize-none"
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Type your text here..."
+            className="w-full rounded-2xl bg-slate-900 border border-slate-700 p-5 text-white resize-none"
           />
 
-          {/* Analyze Button */}
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-4 rounded-2xl font-semibold text-white transition-all duration-300 flex items-center justify-center gap-2
-
-              ${
-                loading
-                  ? "bg-slate-700 cursor-not-allowed"
-                  : "bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/30"
-              }
-            `}
+            className="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 py-4 rounded-xl font-semibold flex justify-center items-center gap-2"
           >
             {loading ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="animate-spin" size={20} />
                 Analyzing...
               </>
             ) : (
               <>
-                <Sparkles className="w-5 h-5" />
+                <Sparkles size={20} />
                 Analyze Sentiment
               </>
             )}
@@ -126,16 +99,17 @@ export default function SentimentAnalyzer() {
 
       </div>
 
-      {/* Right Side */}
-      <div className="space-y-8">
+      {/* Right */}
 
-        {/* Sentiment Result */}
-        <SentimentCard result={result} />
+      <div className="space-y-6">
 
-        {/* Emotion Analysis */}
-        <EmotionChart
-          emotions={result?.emotions}
-        />
+        {result && (
+          <>
+            <SentimentCard result={result} />
+
+            <EmotionChart emotions={result.emotions} />
+          </>
+        )}
 
       </div>
 
