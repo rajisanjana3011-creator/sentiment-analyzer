@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Sparkles, Loader2 } from "lucide-react";
-import { analyzeText } from "../services/sentimentService";
+import api from "../services/api";
 import SentimentCard from "./SentimentCard";
 import EmotionChart from "./EmotionChart";
 
@@ -8,37 +8,53 @@ export default function SentimentAnalyzer() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
 
     if (!text.trim()) {
-      alert("Please enter some text.");
+      setError("Please enter text to analyze.");
+      setResult(null);
       return;
     }
 
     setLoading(true);
+    setError("");
+    setResult(null);
 
     try {
-      const response = await analyzeText(text);
+      // Send text to backend
+      const response = await api.post("/sentiment/analyze", {
+        text: text.trim(),
+      });
 
-      // Backend returns:
+      // Backend response:
       // {
       //   success: true,
-      //   data: { sentiment, confidence, emotions, keywords }
+      //   data: {
+      //      sentiment,
+      //      confidence,
+      //      emotions,
+      //      keywords
+      //   }
       // }
 
-      setResult(response.data.data);
+      const analysisResult = response.data.data;
 
-      alert("Analysis completed successfully.");
+      // Directly show result
+      setResult(analysisResult);
 
     } catch (error) {
-      console.error(error);
+      console.error("Analysis Error:", error);
 
-      alert(
+      setError(
         error.response?.data?.message ||
-          "Sentiment analysis failed."
+        "Unable to analyze the text. Please try again."
       );
+
+      setResult(null);
+
     } finally {
       setLoading(false);
     }
@@ -47,69 +63,83 @@ export default function SentimentAnalyzer() {
   return (
     <div className="grid lg:grid-cols-2 gap-8">
 
-      {/* Left */}
-      <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-3xl p-8">
+      {/* LEFT - INPUT */}
+      <div className="bg-white/10 border border-white/10 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl">
 
         <div className="mb-6">
 
-          <div className="inline-flex items-center gap-2 bg-indigo-600/20 px-4 py-2 rounded-full text-indigo-300 mb-4">
-            <Sparkles size={18} />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm mb-4">
+            <Sparkles className="w-4 h-4" />
             Gemini AI Analysis
           </div>
 
-          <h2 className="text-3xl font-bold text-white">
-            Sentiment Analyzer
+          <h2 className="text-3xl font-black text-white">
+            Analyze Text
           </h2>
 
-          <p className="text-gray-400 mt-2">
-            Enter any text to analyze its emotional sentiment.
+          <p className="text-slate-400 mt-2">
+            Enter your text and analyze its sentiment instantly.
           </p>
 
         </div>
 
-        <form onSubmit={handleAnalyze}>
+        <form onSubmit={handleAnalyze} className="space-y-6">
 
+          {/* TEXT */}
           <textarea
-            rows="10"
+            rows={10}
+            placeholder="Enter your sentence here..."
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Type your text here..."
-            className="w-full rounded-2xl bg-slate-900 border border-slate-700 p-5 text-white resize-none"
+            onChange={(e) => {
+              setText(e.target.value);
+              setError("");
+            }}
+            className="w-full rounded-3xl bg-white/5 border border-white/10 p-5 text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 resize-none"
           />
 
+          {/* ERROR */}
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+              <p className="text-red-400 text-sm">
+                {error}
+              </p>
+            </div>
+          )}
+
+          {/* BUTTON */}
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 py-4 rounded-xl font-semibold flex justify-center items-center gap-2"
+            className={`w-full py-4 rounded-2xl font-semibold text-white flex items-center justify-center gap-2 transition-all duration-300 ${
+              loading
+                ? "bg-slate-700 cursor-not-allowed"
+                : "bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/30"
+            }`}
           >
             {loading ? (
               <>
-                <Loader2 className="animate-spin" size={20} />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Analyzing...
               </>
             ) : (
               <>
-                <Sparkles size={20} />
+                <Sparkles className="w-5 h-5" />
                 Analyze Sentiment
               </>
             )}
           </button>
 
         </form>
-
       </div>
 
-      {/* Right */}
+      {/* RIGHT - RESULT */}
+      <div className="space-y-8">
 
-      <div className="space-y-6">
+        <SentimentCard result={result} />
 
-        {result && (
-          <>
-            <SentimentCard result={result} />
-
-            <EmotionChart emotions={result.emotions} />
-          </>
-        )}
+        <EmotionChart
+          emotions={result?.emotions}
+        />
 
       </div>
 
