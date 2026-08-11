@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:8080/api",
+  //baseURL: "http://localhost:8080/api",
+  baseURL: "https://sentiment-analyzer-backend-y8u7.onrender.com/api",
 });
 
 API.interceptors.request.use(
